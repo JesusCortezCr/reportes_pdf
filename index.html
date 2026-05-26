@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generador de Contratos - Grupo Monteros</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    
+    <style>
+        /* --- ESTILOS DE LA INTERFAZ (EL FORMULARIO) --- */
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f4f6f9;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            gap: 20px;
+        }
+        .container-form {
+            width: 35%;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            height: fit-content;
+        }
+        h2 { color: #1e293b; margin-top: 0; }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #475569;
+        }
+        input, select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #cbd5e1;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #0284c7;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        button:hover { background-color: #0369a1; }
+
+        /* --- ESTILOS DE LA VISTA PREVIA (EL CONTRATO) --- */
+        .container-preview {
+            width: 65%;
+            background: #cbd5e1;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+        
+        /* El contenedor 'A4' simula la hoja real con marca de agua y colores */
+        #contrato-a4 {
+            width: 210mm;
+            min-height: 297mm;
+            padding: 25mm 20mm 25mm 20mm;
+            background-color: white;
+            position: relative;
+            box-sizing: border-box;
+            color: #000;
+            font-size: 14px;
+            line-height: 1.6;
+            text-align: justify;
+            
+            /* MARCA DE AGUA (Simulada con texto, puedes usar una URL de imagen) */
+            background-image: linear-gradient(rgba(255,255,255,0.92), rgba(255,255,255,0.92)), url('https://via.placeholder.com/500?text=GRUPO+MONTEROS');
+            background-repeat: no-repeat;
+            background-position: center;
+            background-size: 70%;
+        }
+
+        /* Encabezado y pie de página idénticos al diseño corporativo */
+        .header-decor {
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 15px;
+            background: linear-gradient(90deg, #1e3a8a 0%, #3b82f6 100%);
+            border-radius: 0 0 10px 10px;
+        }
+        .footer-decor {
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            height: 25px;
+            background-color: #f59e0b; /* Color mostaza/dorado de la base */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 10px;
+        }
+        .logo-area {
+            text-align: left;
+            margin-bottom: 30px;
+            font-weight: bold;
+            color: #1e3a8a;
+        }
+        .titulo-contrato {
+            text-align: center;
+            font-weight: bold;
+            text-decoration: underline;
+            margin-bottom: 25px;
+        }
+        .firmas {
+            margin-top: 60px;
+            display: flex;
+            justify-content: space-between;
+            text-align: center;
+        }
+        .linea-firma {
+            border-top: 1px solid #000;
+            width: 200px;
+            padding-top: 5px;
+        }
+        
+        /* Ocultar el contenedor A4 si se quiere mandar a impresión clásica */
+        @media print {
+            body * { display: none; }
+            #contrato-a4, #contrato-a4 * { display: block; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container-form">
+        <h2>Datos del Contrato</h2>
+        <div class="form-group">
+            <label>Nombre del Comprador:</label>
+            <input type="text" id="input-nombre" value="Katherine Karen Asqui Castillo">
+        </div>
+        <div class="form-group">
+            <label>DNI del Comprador:</label>
+            <input type="text" id="input-dni" value="75514001">
+        </div>
+        <div class="form-group">
+            <label>Número de Lote:</label>
+            <input type="text" id="input-lote" value="11">
+        </div>
+        <div class="form-group">
+            <label>Manzana:</label>
+            <input type="text" id="input-manzana" value="F">
+        </div>
+        <div class="form-group">
+            <label>Monto Total (S/):</label>
+            <input type="number" id="input-monto" value="15000">
+        </div>
+        
+        <button onclick="generarPDF()">Descargar Contrato PDF</button>
+    </div>
+
+    <div class="container-preview">
+        <div id="contrato-a4">
+            <div class="header-decor"></div>
+            
+            <div class="logo-area">
+                <span style="font-size: 20px;">GRUPO MONTEROS</span><br>
+                <span style="font-size: 10px; color:#64748b;">INVERSIONES S.A.C.</span>
+            </div>
+            
+            <div class="titulo-contrato">CONTRATO DE PROMESA DE VENTA DE BIEN INMUEBLE</div>
+            
+            <p>
+                Conste por el presente documento el Contrato de Promesa de Venta que celebran, de una parte, 
+                <strong>GRUPO MONTEROS INVERSIONES S.A.C.</strong> con RUC N° 20609298376, debidamente representado por su Gerente General 
+                FÉLIX OMAR QUISPE AQUISE, a quien en adelante se le llamará EL VENDEDOR; y de la otra parte, 
+                <span id="txt-nombre" style="font-weight: bold; text-decoration: underline;">Katherine Karen Asqui Castillo</span>, 
+                identificada con DNI N° <span id="txt-dni" style="font-weight: bold;">75514001</span>, a quien en adelante se le denominará LA COMPRADORA.
+            </p>
+            
+            <p><strong>PRIMERO: ANTECEDENTES</strong><br>
+                EL VENDEDOR desarrollará un proyecto inmobiliario de nombre “PROYECTO DE LA JOYA DE CARACOTO II ETAPA”. 
+                LA COMPRADORA manifiesta su intención de adquirir el lote <strong><span id="txt-lote">11</span></strong> 
+                de la manzana <strong><span id="txt-manzana">F</span></strong> de dicho proyecto.
+            </p>
+            
+            <p><strong>SEGUNDO: PRECIO Y FORMA DE PAGO</strong><br>
+                Las partes acuerdan que el precio pactado por el lote es de 
+                <strong>S/ <span id="txt-monto">15,000.00</span> SOLES</strong>, los cuales serán distribuidos de mutuo acuerdo entre las partes firmantes de manera bancarizada.
+            </p>
+            
+            <p>En señal de conformidad, las partes suscriben el presente acto jurídico.</p>
+            
+            <div class="firmas">
+                <div>
+                    <div class="linea-firma"></div>
+                    <strong>EL VENDEDOR</strong><br>
+                    Félix Omar Quispe Aquise<br>
+                    DNI: 73517857
+                </div>
+                <div>
+                    <div class="linea-firma"></div>
+                    <strong>LA COMPRADORA</strong><br>
+                    <span id="firm-nombre">Katherine Karen Asqui Castillo</span><br>
+                    DNI: <span id="firm-dni">75514001</span>
+                </div>
+            </div>
+            
+            <div class="footer-decor">Juliaca - Puno | Inversiones Monteros SAC</div>
+        </div>
+    </div>
+
+    <script>
+        // 1. Escuchar los inputs en tiempo real para actualizar la vista previa
+        const inputs = ['nombre', 'dni', 'lote', 'manzana', 'monto'];
+        
+        inputs.forEach(id => {
+            document.getElementById(`input-${id}`).addEventListener('input', (e) => {
+                const valor = e.target.value;
+                
+                // Actualizar los textos correspondientes en la hoja A4
+                if(id === 'monto') {
+                    document.getElementById(`txt-monto`).innerText = Number(valor).toLocaleString('es-PE', { minimumFractionDigits: 2 });
+                } else {
+                    document.getElementById(`txt-${id}`).innerText = valor;
+                    if(id === 'nombre') document.getElementById('firm-nombre').innerText = valor;
+                    if(id === 'dni') document.getElementById('firm-dni').innerText = valor;
+                }
+            });
+        });
+
+        // 2. Función mágica para exportar el contenedor exacto a PDF
+        function generarPDF() {
+            const elemento = document.getElementById('contrato-a4');
+            const nombreCliente = document.getElementById('input-nombre').value || 'Contrato';
+            
+            // Configuración óptima para mantener la calidad visual y escala A4 exacta
+            const opciones = {
+                margin:       0,
+                filename:     `Contrato_Promesa_${nombreCliente.replace(/ /g, "_")}.pdf`,
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2, useCORS: true, logging: false },
+                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+            
+            // Ejecutar conversión
+            html2pdf().set(opciones).from(elemento).save();
+        }
+    </script>
+</body>
+</html>
